@@ -13,4 +13,6 @@ public interface AuthorRepository extends JpaRepository<Author, Long> {
     @Query("SELECT a FROM Author a WHERE (:year BETWEEN a.birthYear AND a.deathYear) OR " +
             "(a.birthYear <= :year AND a.deathYear IS NULL)")
     List<Author> findLivingAuthorsByYear(@Param("year") int year);
+
+    List<Author> findAllByOrderByNameAsc();
 }

@@ -1,15 +1,8 @@
 package com.literalura.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
-import jakarta.persistence.Id;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.FetchType;
-import java.util.List;
+import jakarta.persistence.*;
 import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "authors")
@@ -17,12 +10,16 @@ public class Author {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(unique = true, nullable = false)
     private String name;
+
     private Integer birthYear;
     private Integer deathYear;
 
-    @OneToMany(mappedBy = "author", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "author", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Book> books = new ArrayList<>();
+
 
     public Author() {}
 
@@ -32,7 +29,7 @@ public class Author {
         this.deathYear = deathYear;
     }
 
-    // Getters y setters
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getName() { return name; }
@@ -46,7 +43,6 @@ public class Author {
 
     @Override
     public String toString() {
-        return "Autor: " + name +
-                " (" + birthYear + " - " + (deathYear != null ? deathYear : "Presente") + ")";
+        return name + " (" + birthYear + " - " + (deathYear != null ? deathYear : "Presente") + ")";
     }
 }

@@ -1,12 +1,11 @@
 package com.literalura.service;
 
-import com.literalura.dto.AuthorDTO;
 import com.literalura.dto.BookDTO;
 import com.literalura.dto.LanguageCountDTO;
-import com.literalura.model.Book;
 import com.literalura.model.Author;
-import com.literalura.repository.BookRepository;
+import com.literalura.model.Book;
 import com.literalura.repository.AuthorRepository;
+import com.literalura.repository.BookRepository;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
@@ -26,26 +25,44 @@ public class BookService {
         this.apiService = apiService;
     }
 
+    public Book searchAndSaveBook(String title) throws Exception {
+        BookDTO bookDTO = apiService.getBookData(title);
+        if (bookDTO == null) {
+            throw new RuntimeException("Libro no encontrado en la API");
+        }
+        return saveBook(bookDTO);
+    }
+
     public Book saveBook(BookDTO bookDTO) {
-        if (bookDTO == null || bookDTO.authors().isEmpty()) {
-            throw new IllegalArgumentException("Datos del libro no válidos");
+        // Verificar si el libro ya existe
+        Optional<Book> existingBook = bookRepository.findByTitleContainingIgnoreCase(bookDTO.title())
+                .stream()
+                .findFirst();
+
+        if (existingBook.isPresent()) {
+            return existingBook.get();
         }
 
-        AuthorDTO authorDTO = bookDTO.authors().get(0);
-        Optional<Author> existingAuthor = authorRepository.findByName(authorDTO.name());
+        // Manejar el autor
+        Author author = null;
+        if (!bookDTO.authors().isEmpty()) {
+            var authorDTO = bookDTO.authors().get(0);
+            Optional<Author> existingAuthor = authorRepository.findByName(authorDTO.name());
 
-        Author author = existingAuthor.orElseGet(() -> {
-            Author newAuthor = new Author(
-                    authorDTO.name(),
-                    authorDTO.birthYear(),
-                    authorDTO.deathYear()
-            );
-            return authorRepository.save(newAuthor);
-        });
+            author = existingAuthor.orElseGet(() -> {
+                Author newAuthor = new Author(
+                        authorDTO.name(),
+                        authorDTO.birthYear(),
+                        authorDTO.deathYear()
+                );
+                return authorRepository.save(newAuthor);
+            });
+        }
 
+        // Crear y guardar el libro
         Book book = new Book();
         book.setTitle(bookDTO.title());
-        book.setLanguage(bookDTO.languages().get(0));
+        book.setLanguage(!bookDTO.languages().isEmpty() ? bookDTO.languages().get(0) : "en");
         book.setDownloadCount(bookDTO.downloadCount());
         book.setAuthor(author);
 
@@ -53,11 +70,11 @@ public class BookService {
     }
 
     public List<Book> getAllBooks() {
-        return bookRepository.findAll();
+        return bookRepository.findAllOrderByTitle();
     }
 
     public List<Author> getAllAuthors() {
-        return authorRepository.findAll();
+        return authorRepository.findAllByOrderByNameAsc();
     }
 
     public List<Author> getLivingAuthorsByYear(int year) {
@@ -74,7 +91,7 @@ public class BookService {
         return bookRepository.findTop10ByOrderByDownloadCountDesc();
     }
 
-    public BookDTO getBookFromApi(String title) throws Exception {
-        return apiService.getBookData(title);
+    public List<Book> getBooksByLanguage(String language) {
+        return bookRepository.findByLanguage(language);
     }
 }

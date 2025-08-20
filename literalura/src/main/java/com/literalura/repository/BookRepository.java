@@ -6,8 +6,15 @@ import org.springframework.data.jpa.repository.Query;
 import java.util.List;
 
 public interface BookRepository extends JpaRepository<Book, Long> {
-    @Query("SELECT b.language, COUNT(b) FROM Book b GROUP BY b.language")
+    List<Book> findByTitleContainingIgnoreCase(String title);
+
+    @Query("SELECT b.language, COUNT(b) FROM Book b GROUP BY b.language ORDER BY COUNT(b) DESC")
     List<Object[]> countBooksByLanguage();
 
     List<Book> findTop10ByOrderByDownloadCountDesc();
+
+    List<Book> findByLanguage(String language);
+
+    @Query("SELECT b FROM Book b ORDER BY b.title ASC")
+    List<Book> findAllOrderByTitle();
 }

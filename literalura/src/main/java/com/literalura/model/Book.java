@@ -1,13 +1,6 @@
 package com.literalura.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
-import jakarta.persistence.Id;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.FetchType;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "books")
@@ -15,7 +8,10 @@ public class Book {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false)
     private String title;
+
     private String language;
     private Double downloadCount;
 
@@ -23,9 +19,10 @@ public class Book {
     @JoinColumn(name = "author_id")
     private Author author;
 
+    // Constructores
     public Book() {}
 
-    // Getters y setters
+    // Getters y Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getTitle() { return title; }
@@ -39,9 +36,9 @@ public class Book {
 
     @Override
     public String toString() {
-        return "Libro: " + title +
-                "\nIdioma: " + language +
-                "\nDescargas: " + downloadCount +
-                "\n" + author;
+        return "📖 " + title +
+                "\n🌐 Idioma: " + language +
+                "\n⬇️ Descargas: " + downloadCount +
+                "\n✍️ Autor: " + author.getName();
     }
 }
